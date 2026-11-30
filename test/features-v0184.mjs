@@ -75,46 +75,46 @@ test('A5 抖音卖家判据没被影响（抖店后台仍是工作台）', () =>
   assert.equal(P.looksLikeLoginPage('https://fxg.jinritemai.com/ffa/g/list', seller), false);
 });
 
-// ── B. ego profile 分配：默认配置留给用户自己 ────────────────────────────────
+// ── B. ego profile 分配：用户配置优先，默认配置也可以用（v0.21.4 起）
 
 const PROFILES = [
   { id: 'Profile 3', name: '用户配置 1', isDefault: false },
   { id: 'Profile 1', name: 'nagisa', isDefault: true },
   { id: 'Profile 2', name: '用户配置 2', isDefault: false },
 ];
+// 「用户配置」子集：共用/冲突这类规则只在用户配置之间验证，默认配置单独测（v0.21.4 起也可用）。
+const USER_PROFILES = PROFILES.filter(function (p) { return !p.isDefault; });
 const OTHERS_USED = [
   { id: 'acc_pdd', egoProfile: 'Profile 1', cookieDomains: ['mms.pinduoduo.com', 'yangkeduo.com'] },
   { id: 'acc_taobao', egoProfile: 'Profile 2', cookieDomains: ['taobao.com', 'tmall.com'] },
   { id: 'acc_dy_seller', egoProfile: 'Profile 3', cookieDomains: ['jinritemai.com', 'douyin.com', 'bytedance.com'] },
 ];
 
-test('B1 有空闲的「用户配置」时优先用它，且绝不选默认配置', () => {
+test('B1 有空闲的「用户配置」时优先用它', () => {
   const r = host.allocateEgoProfile({
-    profiles: PROFILES,
+    profiles: USER_PROFILES,
     others: [{ id: 'x', egoProfile: 'Profile 2', cookieDomains: ['taobao.com'] }],
     cookieDomains: ['douyin.com'],
   });
   assert.equal(r.profileId, 'Profile 3');
   assert.equal(r.shared, false);
-  assert.equal(r.reservedDefault, true);
+  assert.equal(r.reservedDefault, false);
 });
 
-test('B2 默认配置即使空着也不给店铺用', () => {
+test('B2 默认配置空着也可以用，但排在用户配置后面', () => {
   const r = host.allocateEgoProfile({
-    profiles: PROFILES,
+    profiles: [{ id: 'Profile 1', name: 'nagisa', isDefault: true }, { id: 'Profile 3', name: '用户配置 1', isDefault: false }],
     others: [],
     cookieDomains: ['douyin.com'],
   });
-  assert.notEqual(r.profileId, 'Profile 1', '把默认配置分给店铺了');
-  assert.ok(['Profile 2', 'Profile 3'].includes(r.profileId), '分到的不是用户配置：' + r.profileId);
+  assert.equal(r.profileId, 'Profile 3', '有空闲用户配置时不该先挑默认配置');
   assert.equal(r.shared, false);
 });
 
-test('B3 只剩默认配置 → 拒绝，并提示去新建「用户配置」', () => {
-  assert.throws(
-    () => host.allocateEgoProfile({ profiles: [{ id: 'Profile 1', name: 'nagisa', isDefault: true }], others: [], cookieDomains: ['douyin.com'] }),
-    /默认配置|用户配置/,
-  );
+test('B3 只剩默认配置 → 就用它，不再报错', () => {
+  const r = host.allocateEgoProfile({ profiles: [{ id: 'Profile 1', name: 'nagisa', isDefault: true }], others: [], cookieDomains: ['douyin.com'] });
+  assert.equal(r.profileId, 'Profile 1');
+  assert.equal(r.shared, false);
 });
 
 test('B4 同平台同身份的两家店 → 不共用；只剩冲突配置时如实报错', () => {
@@ -123,7 +123,7 @@ test('B4 同平台同身份的两家店 → 不共用；只剩冲突配置时如
     { id: 'acc_pdd_b', egoProfile: 'Profile 2', platform: 'pdd', accountType: 'seller' },
   ];
   assert.throws(
-    () => host.allocateEgoProfile({ profiles: PROFILES, others, platform: 'pdd', accountType: 'seller' }),
+    () => host.allocateEgoProfile({ profiles: USER_PROFILES, others, platform: 'pdd', accountType: 'seller' }),
     /用户配置/,
   );
 });
@@ -133,10 +133,10 @@ test('B5 不同平台的店铺可以共用同一份「用户配置」（空间�
     { id: 'acc_pdd', egoProfile: 'Profile 3', platform: 'pdd', accountType: 'seller' },
     { id: 'acc_jd', egoProfile: 'Profile 2', platform: 'jd', accountType: 'seller' },
   ];
-  const r = host.allocateEgoProfile({ profiles: PROFILES, others, platform: 'taobao', accountType: 'seller' });
+  const r = host.allocateEgoProfile({ profiles: USER_PROFILES, others, platform: 'taobao', accountType: 'seller' });
   assert.equal(r.shared, true, '不同平台居然没共用');
   assert.equal(r.profileId, 'Profile 3');
-  assert.notEqual(r.profileId, 'Profile 1', '共用了默认配置');
+assert.ok(r.profileId, '没分到配置');
 });
 
 test('B6 同一平台的买家与卖家也可以共用（只有同身份才必须分开）', () => {
@@ -145,7 +145,7 @@ test('B6 同一平台的买家与卖家也可以共用（只有同身份才必�
     { id: 'acc_tb_seller2', egoProfile: 'Profile 3', platform: 'taobao', accountType: 'seller' },
     { id: 'acc_jd', egoProfile: 'Profile 2', platform: 'jd', accountType: 'seller' },
   ];
-  const r = host.allocateEgoProfile({ profiles: PROFILES, others, platform: 'taobao', accountType: 'buyer' });
+  const r = host.allocateEgoProfile({ profiles: USER_PROFILES, others, platform: 'taobao', accountType: 'buyer' });
   assert.equal(r.shared, true, '买家应该能和卖家共用');
   assert.equal(r.profileId, 'Profile 3');
 });
@@ -156,15 +156,13 @@ test('B7 显式 allowShare:false 时只接受完全空着的配置（不共用�
     { id: 'acc_jd', egoProfile: 'Profile 2', platform: 'jd', accountType: 'seller' },
   ];
   assert.throws(
-    () => host.allocateEgoProfile({ profiles: PROFILES, others, platform: 'taobao', accountType: 'seller', allowShare: false }),
+    () => host.allocateEgoProfile({ profiles: USER_PROFILES, others, platform: 'taobao', accountType: 'seller', allowShare: false }),
     /用户配置/,
   );
 });
 
-test('B8 ensureEgoProfile 发现「共用 + 默认配置」的历史记录会清掉重新分配', () => {
-  assert.ok(indexSrc.includes('account.egoSharedProfile === true'), '没检查历史共用记录');
-  assert.ok(indexSrc.includes('p.isDefault'), '没排除默认配置');
-  assert.ok(indexSrc.includes("appendDebug('ego-profile-default-shared'"), '没记录这次自愈');
+test('B8 历史「共用 + 默认配置」记录不再被清掉（v0.21.4 起合法）', () => {
+  assert.ok(!indexSrc.includes('ego-profile-default-shared'), '还在自愈默认配置共用');
 });
 
 test('B9 分配结果写回账号时区分「独占 / 共用」', () => {
@@ -177,8 +175,8 @@ test('B10 换了 profile 就清掉旧 spaceId（空间属于某个 profile，不
   assert.ok(indexSrc.includes("const changed = String((findAccount(account.id) || {}).egoProfile || '') !== picked.profileId;"), '没比较新旧 profile');
 });
 
-test('B11 自愈「共用 + 默认配置」时也清掉 spaceId', () => {
-  assert.ok(indexSrc.includes('patchAccount(account.id, { egoProfile: \'\', egoSharedProfile: false, egoSpaceId: 0 })'), '自愈时没清 spaceId');
+test('B11 换配置（profile 变了）仍然清掉 spaceId', () => {
+  assert.ok(indexSrc.includes('if (changed) patch.egoSpaceId = 0;'), '换配置没清 spaceId');
 });
 
 // ── C. 文档 ─────────────────────────────────────────────────────────────────

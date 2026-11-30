@@ -7,7 +7,7 @@
  *  - 同一平台的两家店（比如两个拼多多店铺）必须用**分开**的用户配置；
  *  - 同一平台的**买家与卖家**也可以共用。
  *
- * 所以「必须分开」的判据收窄成：**同一平台 + 同一身份**。默认配置永远留给用户自己。
+所以「必须分开」的判据收窄成：**同一平台 + 同一身份**；默认配置也可以用（v0.21.4 起）。
  */
 
 import assert from 'node:assert/strict';
@@ -54,6 +54,8 @@ const PROFILES = [
   { id: 'Profile 1', name: 'nagisa', isDefault: true },
   { id: 'Profile 2', name: '用户配置 2', isDefault: false },
 ];
+// 「用户配置」子集：共用/冲突这类规则只在用户配置之间验证，默认配置单独测（v0.21.4 起也可用）。
+const USER_PROFILES = PROFILES.filter(function (p) { return !p.isDefault; });
 const twoUsers = [
   { id: 'acc_pdd', egoProfile: 'Profile 3', platform: 'pdd', accountType: 'seller' },
   { id: 'acc_jd', egoProfile: 'Profile 2', platform: 'jd', accountType: 'seller' },
@@ -62,15 +64,15 @@ const twoUsers = [
 // ── A. 共用规则 ─────────────────────────────────────────────────────────────────
 
 test('A1 有空着的用户配置时优先用空配置（不与人共登录态）', () => {
-  const r = host.allocateEgoProfile({ profiles: PROFILES, others: [], platform: 'taobao', accountType: 'seller' });
+  const r = host.allocateEgoProfile({ profiles: USER_PROFILES, others: [], platform: 'taobao', accountType: 'seller' });
   assert.equal(r.shared, false, '有空配置还去共用');
-  assert.notEqual(r.profileId, 'Profile 1', '分到了默认配置');
+assert.ok(r.profileId, '没分到配置');
 });
 
 test('A2 用户配置都被占着时，不同平台可以共用', () => {
-  const r = host.allocateEgoProfile({ profiles: PROFILES, others: twoUsers, platform: 'taobao', accountType: 'seller' });
+  const r = host.allocateEgoProfile({ profiles: USER_PROFILES, others: twoUsers, platform: 'taobao', accountType: 'seller' });
   assert.equal(r.shared, true, '不同平台居然不能共用');
-  assert.ok(['Profile 2', 'Profile 3'].includes(r.profileId), '分到了默认配置：' + r.profileId);
+assert.ok(r.profileId, '没分到配置');
 });
 
 test('A3 同平台同身份的两家店 → 不能共用，挤不下就报错', () => {
@@ -79,7 +81,7 @@ test('A3 同平台同身份的两家店 → 不能共用，挤不下就报错', 
     { id: 'acc_pdd_b', egoProfile: 'Profile 2', platform: 'pdd', accountType: 'seller' },
   ];
   assert.throws(
-    () => host.allocateEgoProfile({ profiles: PROFILES, others, platform: 'pdd', accountType: 'seller' }),
+    () => host.allocateEgoProfile({ profiles: USER_PROFILES, others, platform: 'pdd', accountType: 'seller' }),
     /用户配置/,
   );
 });
@@ -98,28 +100,26 @@ test('A5 同一平台的买家与卖家可以共用', () => {
     { id: 'acc_tb_seller', egoProfile: 'Profile 3', platform: 'taobao', accountType: 'seller' },
     { id: 'acc_jd', egoProfile: 'Profile 2', platform: 'jd', accountType: 'seller' },
   ];
-  const r = host.allocateEgoProfile({ profiles: PROFILES, others, platform: 'taobao', accountType: 'buyer' });
+  const r = host.allocateEgoProfile({ profiles: USER_PROFILES, others, platform: 'taobao', accountType: 'buyer' });
   assert.equal(r.shared, true, '买家应该能和卖家共用一份配置');
   assert.equal(r.profileId, 'Profile 3', '没挑到卖家那份配置');
 });
 
-test('A6 默认配置永远不参与（即使只剩它空着）', () => {
+test('A6 只剩默认配置时就用默认配置', () => {
   const profiles = [{ id: 'Profile 1', name: 'nagisa', isDefault: true }];
-  assert.throws(
-    () => host.allocateEgoProfile({ profiles, others: [], platform: 'taobao', accountType: 'seller' }),
-    /用户配置/,
-  );
+  const r = host.allocateEgoProfile({ profiles, others: [], cookieDomains: ['douyin.com'] });
+  assert.equal(r.profileId, 'Profile 1');
 });
 
 test('A7 allowShare:false 时只接受完全空着的配置', () => {
   assert.throws(
-    () => host.allocateEgoProfile({ profiles: PROFILES, others: twoUsers, platform: 'taobao', accountType: 'seller', allowShare: false }),
+    () => host.allocateEgoProfile({ profiles: USER_PROFILES, others: twoUsers, platform: 'taobao', accountType: 'seller', allowShare: false }),
     /用户配置/,
   );
 });
 
 test('A8 空配置优先（哪怕有人可以共用）', () => {
-  const r = host.allocateEgoProfile({ profiles: PROFILES, others: [], platform: 'pdd', accountType: 'seller' });
+  const r = host.allocateEgoProfile({ profiles: USER_PROFILES, others: [], platform: 'pdd', accountType: 'seller' });
   assert.equal(r.shared, false);
   assert.ok(['Profile 2', 'Profile 3'].includes(r.profileId));
 });

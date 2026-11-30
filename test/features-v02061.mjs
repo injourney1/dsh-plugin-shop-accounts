@@ -96,7 +96,7 @@ ok(!chTaobaoBuyer.find((c) => c.id === 'Profile 3').conflict, 'C5 同一平台�
 const judgeConflict = judgeEgoProfileChoice({ choices: chTaobao, profileId: 'Profile 3', platformLabel: '淘宝' });
 ok(judgeConflict.ok === false && judgeConflict.code === 'EGO_PROFILE_CONFLICT', 'C6 选到冲突配置 → EGO_PROFILE_CONFLICT');
 const judgeDefault = judgeEgoProfileChoice({ choices: chTaobao, profileId: 'Profile 1' });
-ok(judgeDefault.ok === false && judgeDefault.code === 'EGO_PROFILE_DEFAULT', 'C7 选默认配置 → EGO_PROFILE_DEFAULT（默认留给自己）');
+ok(judgeDefault.ok === true && String(judgeDefault.choice.id) === 'Profile 1', 'C7 选默认配置 → 允许（v0.21.4 去掉限制）');
 const judgeUnknown = judgeEgoProfileChoice({ choices: chTaobao, profileId: 'Profile 9' });
 ok(judgeUnknown.ok === false && judgeUnknown.code === 'EGO_PROFILE_UNKNOWN', 'C8 选不存在的配置 → EGO_PROFILE_UNKNOWN');
 ok(judgeEgoProfileChoice({ choices: chTaobao, profileId: '' }).ok === true, 'C9 不选（自动分配）直接放行');
