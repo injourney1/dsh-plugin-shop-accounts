@@ -163,6 +163,8 @@ dsh plugin --profile <profile 名> add file:<本目录绝对路径>
 
 ego 模式下插件自动为店铺分配未被占用的「用户配置」（优先用用户配置，其次才是默认配置，也可以自己指定）：
 
+读不到 ego 的配置列表时（CLI 报错 / 超时 / 没返回），插件会**保留店铺原来的绑定**并提示稍后重试 —— 不会把「这次没列出来」当成「配置已被删除」，也不会悄悄换一份配置。
+
 ---
 
 ## 界面说明
@@ -395,6 +397,7 @@ node test/features-v0210.mjs   # 10 项：表格型配方（产物 table_rows、
 node test/features-v0211.mjs   # 8 项：跨平台商品级推广与活动配方（阿里妈妈商品报表、生意参谋活动分析、抖店罗盘商品投放消耗；table_rows 空行保留表头）
 node test/features-v0212.mjs   # 4 项：代填可靠性（登录按钮晚放开再点一次、已登录不再误报未找到输入框）
 node test/features-v0213.mjs   # 11 项：采集不再无限期卡死（下载事件自掐表 + 批次级硬看门狗）
+node test/features-v0215.mjs   # 47 项：ego 配置读不到时保留绑定（空列表/超时不再当成已删除）、配置名回退校验、失败短缓存、弱证据标注
 node test/features-v02025.mjs  # 7 项：用户浏览器点行即切换 / Edge 图标用官方标志
 node test/features-v0197.mjs   # 7 项：浏览器设置面板的 hook 顺序（先跑 hook，再提前返回）
 node test/features-v02059.mjs  # 41 项：执行器对齐 上游（真实键盘 type / pickdate 日期提交 / 下载硬超时与快照 / 下载门禁 / 重试分层）
@@ -464,7 +467,7 @@ tools/              发布与校验脚本（重建自检清单 / 语法检查 / 
 
 ## 更新日志
 
-当前版本 **0.21.4**。逐版变更、修复原因与验证记录见 [CHANGELOG.md](CHANGELOG.md)。
+当前版本 **0.21.5**。逐版变更、修复原因与验证记录见 [CHANGELOG.md](CHANGELOG.md)。
 
 ---
 

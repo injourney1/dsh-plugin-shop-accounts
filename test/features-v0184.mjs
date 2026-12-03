@@ -167,7 +167,7 @@ test('B8 历史「共用 + 默认配置」记录不再被清掉（v0.21.4 起合
 
 test('B9 分配结果写回账号时区分「独占 / 共用」', () => {
   assert.ok(indexSrc.includes('egoSharedProfile: false'), '没写独占标记');
-  assert.ok(indexSrc.includes('egoSharedProfile: true'), '没写共用标记');
+  assert.ok(/egoSharedProfile: Boolean\(picked\.shared\)/.test(indexSrc), '没写共用标记');
 });
 
 test('B10 换了 profile 就清掉旧 spaceId（空间属于某个 profile，不清会开回旧档案）', () => {

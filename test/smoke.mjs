@@ -989,7 +989,10 @@ await test('ego 模式下店铺重名要挡掉（重名 = 两个店铺共用一�
 await test('显式指定的 ego profile 不存在时要重新分配，而不是永久打不开', () => {
   const seg = indexSrc.slice(indexSrc.indexOf('async function ensureEgoProfile'), indexSrc.indexOf('async function ensureEgoProfile') + 3000);
   assert.match(seg, /ego-profile-gone/, 'profile 被删了要留一条调试记录');
-  assert.match(seg, /profiles\.some|profiles\.find/, '要真的去 profile 列表里核对还在不在');
+  // v0.21.5：只有「ego 明确返回了非空列表、里面确实没有」才算删了；
+  // 读不到列表一律保留绑定（judgeEgoProfileBinding 负责区分）。
+  assert.match(seg, /judgeEgoProfileBinding/, '要按「读没读到」分开判定，不能空数组就当删除');
+  assert.match(seg, /EGO_PROFILES_UNAVAILABLE|egoProfilesUnavailableError/, '读不到时要报可读错误并保留绑定');
   assert.match(seg, /ego lite 没在运行/, 'ego 没在跑时要把话说清楚，别静默失败');
 });
 

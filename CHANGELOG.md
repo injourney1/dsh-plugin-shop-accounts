@@ -1,4 +1,16 @@
-﻿## v0.21.4（2026-11-30）
+﻿## v0.21.5（2026-12-03）
+
+- 缺陷：ego CLI 连不上 bootstrap（`Failed to connect to ego_cli bootstrap`）时，`list` 返回空列表，插件把「没列出来」当成「配置已被删除」，**静默清空账号上的 `egoProfile` 并重新分配**；ego 里那些配置其实一直都在（见 2026-12-03 缺陷报告）。连带后果是登录态串台（枝枝从 `Profile 3` 跑到 `Profile 2`）、`egoSpaceId` 指向已不存在的空间、定时检测失败。
+- 改动：
+  - **空列表不再等于已删除**：新增 `judgeEgoProfileBinding()`，只有「ego 调用成功 + `profiles()` 没报错 + 返回了非空列表 + 里面确实没有」才清空重分配；读失败/超时/解析失败/空列表一律保留原绑定，抛 `EGO_PROFILES_UNAVAILABLE` 并说明「已保留原绑定，稍后重试」。检测路径（`egoCheckAccount`）同样只认这个判定。
+  - **与 `/ego-profiles` 统一事实来源**：`refreshEgoInfo()` 在 CLI 读不到时退回磁盘 `Local State`（`profile.info_cache`），并标 `profilesOk` / `profilesSource`；磁盘兜底只用来证明「还在」，从不授权清空。
+  - **绑定同时记配置名**：账号新增 `egoProfileName`，校验时 id 或唯一同名都算存在；ego 重建配置换了编号也能按名字认回来。导出/导入一并带上。
+  - **失败结果不再共用 30 秒缓存**：读失败只缓存 5 秒（`EGO_INFO_FAIL_TTL`），一次抖动不会让「读不到」持续半分钟。
+  - **重新分配可追溯**：账号上写 `egoProfileNote`（旧值 → 新值 → 原因），调试日志记 `ego-profile-unavailable` / `ego-profile-gone` / `ego-profile-assigned`；详情页直接展示这句说明。
+  - 附带：`egoSpaceId` 查不到时打开会提示「原窗口已不存在，已按当前配置新建窗口」；`evidence: "url"` 且读不到 cookie 时界面显示「疑似登录」而不是「已登录」。
+- 验证：新增 `test/features-v0215.mjs` 30 项（纯判定 + 注入 ego 列表跑 `ensureEgoProfile` 的保留/重分配/改名/缓存分支）；源码库与安装副本全量自检通过。
+
+## v0.21.4（2026-11-30）
 
 - 需求：ego 的「默认配置」以前被插件硬性排除（自动分配不选它、手动也选不了），只剩默认配置时直接报错；使用者要求去掉这条限制。
 - 改动：
