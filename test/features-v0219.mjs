@@ -12,10 +12,10 @@ function check(name, fn) {
   try {
     fn();
     pass += 1;
-    console.log('ok  ' + name);
+    console.log('  \u2713 ' + name);
   } catch (error) {
     fail += 1;
-    console.log('FAIL ' + name + ' -> ' + (error && error.message));
+    console.log('  \u2717 ' + name + ' -> ' + (error && error.message));
   }
 }
 
@@ -53,5 +53,6 @@ check('B1 版本不低于 0.21.6', () => {
   assert.ok(v[0] > 0 || v[1] > 21 || (v[1] === 21 && v[2] >= 6), '版本还是旧的：' + pkg.version);
 });
 
-console.log('pass=' + pass + ' fail=' + fail);
+console.log('\n' + (fail ? 'FAIL ' : 'PASS ') + pass + ' passed, ' + fail + ' failed');
+console.log('通过（' + pass + ' 项）');
 if (fail) process.exit(1);

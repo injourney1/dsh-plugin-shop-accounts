@@ -202,12 +202,12 @@ await test('凭证到期时间：只认平台会话 cookie、取最晚；会话�
   assert.equal(at([mk('cna', later, '.pinduoduo.com')]), null, '匿名 cookie 不是凭证');
 });
 
-await test('cookie 读不到时不冒充：退用网址必须单独标注成 url 弱判据', () => {
+await test('cookie 读不到时不冒充：拿不到凭证一律按未登录处理', () => {
   const p = P.platformOf('taobao');
   const weak = P.judgeLogin([], p.homeUrl, p, { cookieReadOk: false });
-  assert.equal(weak.evidence, 'url', '网址判据要和 cookie 判据分开，界面才能如实显示「疑似」');
-  assert.equal(weak.loggedIn, true);
-  assert.ok(weak.reason, '必须给出人话原因');
+  assert.equal(weak.evidence, 'cookie-unreadable', '读不到 cookie 要单独标注，不能和 cookie 判据混用');
+  assert.equal(weak.loggedIn, false, '读不到凭证就不算已登录');
+  assert.ok(/读不到 cookie/.test(weak.reason), '必须说清是读不到 cookie');
   assert.equal(P.judgeLogin([], p.loginUrl, p, { cookieReadOk: false }).loggedIn, false, '登录页不算已登录');
   assert.equal(P.judgeLogin([], 'https://example.com/', p, { cookieReadOk: false }).loggedIn, false, '站外不算已登录');
 });
@@ -1744,7 +1744,7 @@ await test('登录判据：pdd 单 cookie 不再算登录；URL 兜底按 host �
   assert.equal(P.judgeLogin(two, pdd.homeUrl, pdd).loggedIn, true, 'PASS_ID + mms 应该算登录');
   // URL 兜底（cookieReadOk=false）不能被子串骗
   assert.equal(P.judgeLogin([], 'https://pinduoduo.com.evil.com/', pdd, { cookieReadOk: false }).loggedIn, false);
-  assert.equal(P.judgeLogin([], 'https://mms.pinduoduo.com/home/', pdd, { cookieReadOk: false }).loggedIn, true);
+  assert.equal(P.judgeLogin([], 'https://mms.pinduoduo.com/home/', pdd, { cookieReadOk: false }).loggedIn, false);
 });
 
 await test('客户端请求都带插件自定义头（服务端才认）', () => {

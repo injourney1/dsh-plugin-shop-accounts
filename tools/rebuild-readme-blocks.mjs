@@ -99,6 +99,7 @@ const SUITES = [
   ['features-v0213.mjs', 11, '执行器超时上限（ego 下载自掐表、evaluate 调用硬超时、批任务看门狗）'],
   ['features-v0215.mjs', 13, 'ego 配置读不到时不误清绑定（磁盘列表交叉校验、EGO_PROFILES_UNAVAILABLE、失败缓存分档）'],
   ['features-v0219.mjs', 6, '账号管理「一键检测 / 一键登录」（串行批量、静默检测、按返回码分类、买家账号排除）'],
+  ['features-v0220.mjs', 6, '登录判据：读不到 cookie 按未登录处理（六个平台一致，界面不再出现中间态）'],
 ];
 const TOTAL = SUITES.reduce((n, s) => n + s[1], 0);
 

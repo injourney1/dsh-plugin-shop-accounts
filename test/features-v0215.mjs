@@ -152,7 +152,7 @@ ok(/patch\.egoProfileNote = ''/.test(routesSrc), 'C10 手动改配置会清掉�
 console.log('\nD. 界面与文档');
 
 const clientSrc = read('lib/client.js');
-ok(clientSrc.includes('疑似登录'), 'D1 cookie 读不到时显示「疑似登录」而不是「已登录」');
+ok(clientSrc.includes('cookie-unreadable'), 'D1 读不到 cookie 时按未登录处理，不冒充已登录');
 ok(clientSrc.includes('egoProfileNote'), 'D2 详情页展示自动重新分配的说明');
 ok(clientSrc.includes('egoProfileName'), 'D3 详情页显示配置名');
 const accSrc = read('lib/accounts.mjs');

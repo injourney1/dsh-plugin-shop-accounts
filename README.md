@@ -45,7 +45,7 @@
 | 登录方式可选 | 建号时选择「账号密码代填」或「扫码 / 手动登录」；后者不保存密码，打开窗口后手动登录一次，登录态留在本机档案 |
 | 保活续期 | 判定为已登录后让页面多停留数秒再复查，站点访问本身即会续期凭证；实测每次访问工作台会将身份 cookie 的到期时间重置为访问时刻加 100 天 |
 | 会话 cookie 备份 | 读到已登录即把整份 cookie（含会话级）加密备份到档案目录，下次启动时经 CDP 补回档案中缺失的项 |
-| 登录态判定 | 以「站点是否重定向至登录页」为第一依据，身份 cookie 为第二依据，URL 为最后弱判据；判定结果与依据均在界面中区分显示 |
+| 登录态判定 | 以「站点是否重定向至登录页」为第一依据，身份 cookie 为第二依据；读不到 cookie 时按未登录处理，界面显示「未登录 / 登录已失效」 |
 
 ### 浏览器后端
 
@@ -245,7 +245,7 @@ cookie 罐本地备份：`--restore-last-session` 无法覆盖使用者直接点
 
 1. **登录页最可靠**：站点将请求重定向至登录页即表示站点不认可该会话，即使 cookie 罐中仍保留身份 cookie（服务端过期不会清除浏览器 cookie）也判定为未登录。提示文案按「是否曾经登录」区分：曾登录为「登录已失效，请重新登录」，从未登录为「未登录，请前往登录页登录」。
 2. **身份 cookie**：域名匹配、名称命中该平台身份 cookie，且值不是占位符。匿名 cookie（`cna`、`_m_h5_tk`、`sdtoken` 等）所有访客均有，不计为凭证；淘宝与天猫要求命中 `unb` 或 `sgcookie`；1688 的 `__cn_logon__` 要求取值 `true`。
-3. **URL 弱判据**：仅在通过 CDP 读取 cookie 失败时使用，并如实标记为 `evidence: 'url'`，界面中与「确定」区分显示。
+3. **读不到 cookie**：通过 CDP 读 cookie 失败时，标记为 `evidence: 'cookie-unreadable'` 并按未登录处理（界面显示「未登录 / 登录已失效」），不用网址冒充登录结论。
 
 静默检测的导航稳定判定：浏览器未打开时，检测会使用无头 Chrome 打开同一份档案探测一次。`settlePage()` 仅以「导航真正结束」为判定条件（`document.readyState === 'complete'` 且 URL 连续 1.5 秒不变；资源持续未结束的站点 URL 稳定 4 秒亦认可；总上限 12 秒），避免把「启动参数里立即出现的后台 URL」当作登录成功。`test/live-probe.mjs` 用本地页面复现该时序（先渲染工作台，400ms 后由 JS 跳转登录页），将该回归固定为测试用例。
 
@@ -414,17 +414,18 @@ node test/features-v0211.mjs   # 8 项：跨平台商品级推广与活动配方
 node test/features-v0213.mjs   # 11 项：执行器超时上限（ego 下载自掐表、evaluate 调用硬超时、批任务看门狗）
 node test/features-v0215.mjs   # 13 项：ego 配置读不到时不误清绑定（磁盘列表交叉校验、EGO_PROFILES_UNAVAILABLE、失败缓存分档）
 node test/features-v0219.mjs   # 6 项：账号管理「一键检测 / 一键登录」（串行批量、静默检测、按返回码分类、买家账号排除）
+node test/features-v0220.mjs   # 6 项：登录判据：读不到 cookie 按未登录处理（六个平台一致，界面不再出现中间态）
 node test/live-probe.mjs pdd   # 真机链路：临时档案启动无头 Chrome，读取 cookie 后关闭 + 「慢跳转」回归
 node test/live-probe.mjs all   # 六个平台依次验证（建议逐个执行，共用档案会串 cookie）
 ```
 
-`npm test` 一次执行上述前 88 套（零依赖、不触碰真实账号、不启动浏览器）。
+`npm test` 一次执行上述前 89 套（零依赖、不触碰真实账号、不启动浏览器）。
 
 `smoke.mjs` 通过 `DSH_SHOP_ACCOUNTS_DIR` 将数据目录指向临时目录，不触碰真实账号、不启动任何浏览器。`live-probe.mjs` 会真实启动无头 Chrome（临时档案、不弹窗口、不触碰店铺档案），验证「启动 → 调试端口 → `Network.getAllCookies`（读取 HttpOnly cookie 的唯一可靠途径）→ 正常关闭」这条链路。
 
 发布与校验脚本在仓库的 `tools/` 目录：`npm run readme` 重建上面的自检清单，`npm run check` 做语法检查，`npm run suites` 一次跑完全部套件，`npm run doctor` 检查 README 锚点 / 口语化表达 / 脱敏。用法见 [tools/README.md](tools/README.md)。
 
-- 自检：**1371 项**（`npm test` 一次执行，不启动浏览器、不触碰真实账号；明细见[自检](#自检)）
+- 自检：**1377 项**（`npm test` 一次执行，不启动浏览器、不触碰真实账号；明细见[自检](#自检)）
 
 ---
 
@@ -471,7 +472,7 @@ tools/              发布与校验脚本（重建自检清单 / 语法检查 / 
 
 ## 更新日志
 
-当前版本 **0.21.6**。逐版变更、修复原因与验证记录见 [CHANGELOG.md](CHANGELOG.md)。
+当前版本 **0.21.7**。逐版变更、修复原因与验证记录见 [CHANGELOG.md](CHANGELOG.md)。
 
 ---
 
