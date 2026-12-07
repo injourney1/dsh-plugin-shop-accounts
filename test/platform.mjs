@@ -85,7 +85,14 @@ await test('win32：浏览器/ego 可执行文件白名单挡得住前缀骗法'
   assert.equal(win32.isEgoExecutable('ego.exe'), true);
   assert.equal(win32.isEgoExecutable('not-ego.exe'), false);
   assert.equal(win32.pathSeparator(), ';');
-  assert.ok(win32.systemDirs().length >= 1, '系统目录表不能为空（updateDir 校验要用）');
+  const configuredSystemRoot = process.env.SystemRoot;
+  process.env.SystemRoot = 'C:\\Windows';
+  try {
+    assert.ok(win32.systemDirs().includes('C:\\Windows'), '系统目录表包含系统根目录（updateDir 校验要用）');
+  } finally {
+    if (configuredSystemRoot === undefined) delete process.env.SystemRoot;
+    else process.env.SystemRoot = configuredSystemRoot;
+  }
   assert.ok(win32.egoUserDataDirs().length >= 1);
   assert.equal(win32.capabilities.secretBackend, 'dpapi');
   assert.equal(win32.browserSpawnOptions().detached, true);

@@ -10,10 +10,10 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { EventEmitter } from 'node:events';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { readServerSource } from './_src.mjs';
 
-const here = path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
+const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, '..');
 const readSrc = (rel) => fs.readFileSync(path.join(repo, rel), 'utf8');
 const pkg = JSON.parse(readSrc('package.json'));

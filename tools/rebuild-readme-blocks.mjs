@@ -10,6 +10,7 @@ const p = path.join(ROOT, 'README.md');
 let rd = fs.readFileSync(p, 'utf8');
 
 const SUITES = [
+  ['codex.mjs', 7, 'Codex MCP 握手、店铺与采集工具、本地设置页、请求隔离与并发'],
   ['smoke.mjs', 113, '平台判据 / 持久化 / 宿主 HTTP 面 / 排期 / ego 后端 / 客户端契约 / 安全边界'],
   ['features-v090.mjs', 31, '账号类型 / 密码库 / 账密代填 / 采集配置与调度 / 新路由'],
   ['features-v0101.mjs', 15, '登录账号查重 / 店铺配置导出导入（含坏数据与重复导入）'],

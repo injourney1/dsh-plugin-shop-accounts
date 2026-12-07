@@ -887,7 +887,7 @@ await test('ego 后端的店铺：端口记 0、状态看空间在不在（不�
     assert.ok(row.egoSpace.startsWith('店铺-'), '要有 TaskSpace 名，界面显示它');
   } else {
     assert.equal(row.backend, 'chrome');
-    assert.ok(row.port >= 9222, 'Chrome 后端照旧分端口');
+    assert.equal(row.port, 0, 'Chrome 后端在首次打开浏览器时分配端口');
   }
   await call('DELETE', '/shop-accounts/accounts/' + made.json.account.id, {});
   await call('PUT', '/shop-accounts/config', { browser: 'auto' });
@@ -1820,7 +1820,9 @@ await test('junction/符号链接不能骗过档案根目录判定（按真实�
 });
 
 await test('导入目录不能是系统/用户/程序目录本身', () => {
-  assert.throws(() => S.normalizeImportedProfileDir(process.env.SystemRoot || 'C:\\Windows'), /不能当店铺档案目录/);
+  if (process.platform === 'win32' && process.env.SystemRoot) {
+    assert.throws(() => S.normalizeImportedProfileDir(process.env.SystemRoot), /不能当店铺档案目录/);
+  }
   assert.throws(() => S.normalizeImportedProfileDir(os.homedir()), /不能当店铺档案目录/);
   assert.throws(() => S.normalizeImportedProfileDir(path.parse(TMP).root), /不能当店铺档案目录/);
   const sub = path.join(os.homedir(), 'AppData');

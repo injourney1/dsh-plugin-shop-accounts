@@ -17,10 +17,10 @@ import { EventEmitter } from 'node:events';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { readServerSource } from './_src.mjs';
 
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\//, '')), '..');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 // ── 用临时数据目录启动插件，避免碰本机真实数据 ────────────────────────────────
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'dsh-sa-0177-'));

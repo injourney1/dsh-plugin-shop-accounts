@@ -15,10 +15,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { readServerSource } from './_src.mjs';
 import { normalizeExePath } from '../lib/self-update-paths.mjs';
 
-const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\//, '')), '..');
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 const indexSrc = readServerSource(ROOT);
 const clientSrc = read('lib/client.js');
@@ -153,8 +154,9 @@ await test('A8 主程序在安装根目录时，版本取同目录下的版本�
 await test('A9 把 ego 的 exe 填进「浏览器路径」时，报错要说清怎么用', () => {
   // v0.20.10：用户点了 ego lite 那一行的「使用这个」，原来会被路径校验拒成
   // 「这个文件名不在可用的浏览器名单里：ego.exe」，看不出该怎么做。
+  const ego = osPlatform.id === 'darwin' ? plant(TMP, 'ego') : EGO_FILE;
   let msg = '';
-  try { normalizeExePath(EGO_FILE, 'browser'); } catch (err) { msg = String(err && err.message || ''); }
+  try { normalizeExePath(ego, 'browser'); } catch (err) { msg = String(err && err.message || ''); }
   // v0.20.13：设置页没有「浏览器后端」下拉了，做法改成「点用户浏览器里 ego lite 那一行」。
   assert.ok(msg.includes('用户浏览器') && msg.includes('ego lite'), '要提示点用户浏览器里那一行：' + msg);
   assert.ok(!msg.includes('不在可用的浏览器名单里'), '不该再只说文件名不对');

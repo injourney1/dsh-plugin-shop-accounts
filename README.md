@@ -12,11 +12,30 @@
 [![platform](https://img.shields.io/badge/platform-Windows%20%7C%20macOS-0078D6?style=flat-square)]()
 [![support](https://img.shields.io/badge/%E7%88%B1%E5%8F%91%E7%94%B5-monagisa-ff5f5f?style=flat-square)](https://afdian.com/a/monagisa)
 
-[功能特性](#功能特性) · [支持平台](#支持的平台) · [安装](#安装) · [快速开始](#快速开始) · [数据存放](#数据存放位置) · [安全机制](#安全机制) · [支持与交流](#支持与交流) · [更新日志](CHANGELOG.md)
+[Codex 安装](#codex-安装) · [功能特性](#功能特性) · [支持平台](#支持的平台) · [安装](#安装) · [快速开始](#快速开始) · [数据存放](#数据存放位置) · [安全机制](#安全机制) · [支持与交流](#支持与交流) · [更新日志](CHANGELOG.md)
 
 </div>
 
 ---
+
+## Codex 安装
+
+Codex 版基于上游 v0.21.7，面向本机运行的 Codex。前置条件为 Node.js 22.19 或更新版，以及本机的 Chrome、Edge 或 ego lite。Codex 启动的本地进程需要能在 `PATH` 中找到 `node`。
+
+```sh
+codex plugin marketplace add injourney1/dsh-plugin-shop-accounts
+codex plugin add shop-accounts@injourney1-plugins
+```
+
+也可以在桌面端的插件目录中选择「injourney1 插件」，安装「店铺账号管理」。开发时，可用 `codex plugin marketplace add .` 从当前仓库添加插件目录。以上方式均使用包内的本地 MCP 和设置页资源，无需额外安装 npm 依赖。
+
+设置页使用随包附带的 React 和 React DOM 18.3.1，在本机加载。[第三方许可证](lib/codex/web/vendor/LICENSE)
+
+1. 新建本机 Codex 会话，输入「打开店铺账号管理」。
+2. 在打开的浏览器页面点击「新增店铺」，选择平台和登录方式。扫码、验证码或密码输入均在本机完成。登录后点击「完成并保存」。
+3. 回到 Codex，可输入「列出店铺」「检查某家店铺的登录状态」或「查询某家店铺最近已采集的经营数据」。如需代填，明确指定店铺并要求使用已保存的密码登录。
+
+Codex 的店铺数据默认存放在 `~/.codex-shop-accounts/shop-accounts/`。原 DSH 店铺配置可通过两边设置页里的「导出店铺配置」和「导入店铺配置」迁移，迁移后按需重新登录。设置页和已开启的排期依赖本地插件进程，结束会话后再次使用时，在 Codex 中重新打开账号管理。需要独立打开设置页时，可在仓库运行 `node lib/codex/main.mjs --settings`。
 
 ## 为什么需要它
 
@@ -326,6 +345,7 @@ cookie 罐本地备份：`--restore-last-session` 无法覆盖使用者直接点
 ## 自检
 
 ```powershell
+node test/codex.mjs            # 7 项：Codex MCP 握手、店铺与采集工具、本地设置页、请求隔离与并发
 node test/smoke.mjs            # 113 项：平台判据 / 持久化 / 宿主 HTTP 面 / 排期 / ego 后端 / 客户端契约 / 安全边界
 node test/features-v090.mjs    # 31 项：账号类型 / 密码库 / 账密代填 / 采集配置与调度 / 新路由
 node test/features-v0101.mjs   # 15 项：登录账号查重 / 店铺配置导出导入（含坏数据与重复导入）
@@ -419,13 +439,13 @@ node test/live-probe.mjs pdd   # 真机链路：临时档案启动无头 Chrome�
 node test/live-probe.mjs all   # 六个平台依次验证（建议逐个执行，共用档案会串 cookie）
 ```
 
-`npm test` 一次执行上述前 89 套（零依赖、不触碰真实账号、不启动浏览器）。
+`npm test` 一次执行上述前 90 套（零依赖、不触碰真实账号、不启动浏览器）。
 
 `smoke.mjs` 通过 `DSH_SHOP_ACCOUNTS_DIR` 将数据目录指向临时目录，不触碰真实账号、不启动任何浏览器。`live-probe.mjs` 会真实启动无头 Chrome（临时档案、不弹窗口、不触碰店铺档案），验证「启动 → 调试端口 → `Network.getAllCookies`（读取 HttpOnly cookie 的唯一可靠途径）→ 正常关闭」这条链路。
 
 发布与校验脚本在仓库的 `tools/` 目录：`npm run readme` 重建上面的自检清单，`npm run check` 做语法检查，`npm run suites` 一次跑完全部套件，`npm run doctor` 检查 README 锚点 / 口语化表达 / 脱敏。用法见 [tools/README.md](tools/README.md)。
 
-- 自检：**1377 项**（`npm test` 一次执行，不启动浏览器、不触碰真实账号；明细见[自检](#自检)）
+- 自检：**1384 项**（`npm test` 一次执行，不启动浏览器、不触碰真实账号；明细见[自检](#自检)）
 
 ---
 

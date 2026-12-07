@@ -1,0 +1,12 @@
+{
+  "name": "injourney1-plugins",
+  "interface": { "displayName": "injourney1 插件" },
+  "plugins": [
+    {
+      "name": "shop-accounts",
+      "source": { "source": "local", "path": "./" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "category": "Productivity"
+    }
+  ]
+}

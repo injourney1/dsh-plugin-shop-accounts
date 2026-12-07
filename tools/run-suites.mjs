@@ -12,7 +12,7 @@ const list = ['smoke']
       .map((f) => f.replace(/\.mjs$/, ''))
       .sort(),
   )
-  .concat(['platform']);
+  .concat(['platform', 'codex']);
 let total = 0;
 const bad = [];
 for (const name of list) {

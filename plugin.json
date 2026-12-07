@@ -1,0 +1,19 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "shop-accounts",
+  "version": "0.1.0",
+  "description": "在本机管理电商店铺、检查登录状态和采集经营数据。",
+  "extensions": {
+    "com.openai": {
+      "requires_local_executor": true,
+      "interface": {
+        "displayName": "店铺账号管理",
+        "shortDescription": "管理店铺、检查登录状态、采集经营数据",
+        "longDescription": "打开本地账号管理页面，为淘宝、天猫、抖音、拼多多、京东和 1688 店铺配置独立档案，检查登录状态，并运行支持的经营数据采集任务。",
+        "developerName": "injourney1",
+        "category": "Productivity",
+        "defaultPrompt": "打开店铺账号管理"
+      }
+    }
+  }
+}

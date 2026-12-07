@@ -1,0 +1,32 @@
+:root {
+  color-scheme: light dark;
+  --dsw-alias-bg-base: #fff;
+  --dsw-alias-label-primary: #20252a;
+  --dsw-alias-label-secondary: #525c66;
+  background: #f7f8fa;
+  color: var(--dsw-alias-label-primary);
+  font-family: system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --dsw-alias-bg-base: #22262b;
+    --dsw-alias-label-primary: #edf0f3;
+    --dsw-alias-label-secondary: #bdc4cd;
+    background: #181b1f;
+  }
+}
+body { margin: 0; }
+main { max-width: 1120px; margin: 0 auto; padding: 24px 24px 0; }
+main .sa-toasts { pointer-events: none; }
+@media (max-width: 720px) {
+  main { padding: 16px 12px 0; }
+}
+@media (max-width: 500px) {
+  main .sa-toasts { left: 12px; right: 12px; }
+  main .sa-rowhead { display: none; }
+  main .sa-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+  main .sa-row > div { overflow-wrap: anywhere; }
+}
