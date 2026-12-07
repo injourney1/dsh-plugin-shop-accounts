@@ -94,6 +94,11 @@ const SUITES = [
   ['features-v02067.mjs', 35, '下载型产物必进工作簿：认领孤儿下载与 outputs 文件、表名命名空间兼容、同域多表、退款配方域与归档窗口'],
   ['features-v02062.mjs', 31, '淘宝运营推广：阿里妈妈营销场景报表配方（页内取字节 + ZIP 自动解包）、门禁认 evaluate 产物'],
   ['platform.mjs', 12, '平台适配层契约 + macOS 分支（可在 Windows 上验证的部分）'],
+  ['features-v0210.mjs', 10, '表格型配方（产物 table_rows、工作簿直接铺页面表格、拼多多商品推广花费与活动报名两条配方）'],
+  ['features-v0211.mjs', 8, '跨平台商品级推广与活动配方（阿里妈妈商品报表、生意参谋活动分析、抖店罗盘商品投放消耗；table_rows 空行保留表头）'],
+  ['features-v0213.mjs', 11, '执行器超时上限（ego 下载自掐表、evaluate 调用硬超时、批任务看门狗）'],
+  ['features-v0215.mjs', 13, 'ego 配置读不到时不误清绑定（磁盘列表交叉校验、EGO_PROFILES_UNAVAILABLE、失败缓存分档）'],
+  ['features-v0219.mjs', 6, '账号管理「一键检测 / 一键登录」（串行批量、静默检测、按返回码分类、买家账号排除）'],
 ];
 const TOTAL = SUITES.reduce((n, s) => n + s[1], 0);
 
